@@ -20,7 +20,7 @@ namespace MohawkGame2D
 
         public void Update()
         {
-            Window.ClearBackground(Color.Black);
+            Window.ClearBackground(Color.White);
             DrawPlayer();
         }
 
