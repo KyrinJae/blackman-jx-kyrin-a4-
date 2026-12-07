@@ -8,6 +8,7 @@ namespace MohawkGame2D
         const int Height = 600;
 
         Vector2 playerPosition;
+        Blob[] blobs = new Blob[4];
 
         public void Setup()
         {
@@ -16,11 +17,45 @@ namespace MohawkGame2D
             Draw.SetLineSize(0);
 
             playerPosition = new Vector2(400, 330);
+
+            blobs[0] = new Blob(new Vector2(80, 100), 80f);
+            blobs[1] = new Blob(new Vector2(720, 100), 80f);
+            blobs[2] = new Blob(new Vector2(80, 500), 80f);
+            blobs[3] = new Blob(new Vector2(720, 500), 80f);
         }
 
         public void Update()
         {
+            Vector2 direction = Vector2.Zero;
+
+            if (Input.IsKeyboardKeyDown(KeyboardKey.W))
+                direction.Y--;
+            if (Input.IsKeyboardKeyDown(KeyboardKey.S))
+                direction.Y++;
+            if (Input.IsKeyboardKeyDown(KeyboardKey.A))
+                direction.X--;
+            if (Input.IsKeyboardKeyDown(KeyboardKey.D))
+                direction.X++;
+
+            if (direction != Vector2.Zero)
+            {
+                direction = Vector2.Normalize(direction);
+                playerPosition += direction * 220f * Time.DeltaTime;
+            }
+
+            // Keep the whole character inside the window.
+            playerPosition.X = System.Math.Clamp(playerPosition.X, 18f, Width - 18f);
+            playerPosition.Y = System.Math.Clamp(playerPosition.Y, 31f, Height - 31f);
+
             Window.ClearBackground(Color.White);
+
+            // Move each blob toward the player and draw it.
+            for (int i = 0; i < blobs.Length; i++)
+            {
+                blobs[i].Move(playerPosition, Time.DeltaTime);
+                blobs[i].Render();
+            }
+
             DrawPlayer();
         }
 
