@@ -6,9 +6,15 @@ namespace MohawkGame2D
     {
         const int Width = 800;
         const int Height = 600;
+        const float AttackRange = 55f;
+        const float ContactRange = 33f;
 
         Vector2 playerPosition;
         Blob[] blobs = new Blob[4];
+        Wave wave = new Wave();
+
+        int health = 100;
+        float damageCooldown;
 
         public void Setup()
         {
@@ -26,6 +32,22 @@ namespace MohawkGame2D
 
         public void Update()
         {
+            if (health <= 0 || wave.Won)
+            {
+                Window.ClearBackground(Color.White);
+                Text.Color = Color.Black;
+                Text.Size = 36;
+
+                if (health <= 0)
+                    Text.Draw("Game Over", 300, 270);
+                else
+                    Text.Draw("You Win!", 320, 270);
+
+                return;
+            }
+
+            damageCooldown -= Time.DeltaTime;
+
             Vector2 direction = Vector2.Zero;
 
             if (Input.IsKeyboardKeyDown(KeyboardKey.W))
@@ -37,6 +59,7 @@ namespace MohawkGame2D
             if (Input.IsKeyboardKeyDown(KeyboardKey.D))
                 direction.X++;
 
+            // Keep diagonal movement at the same speed.
             if (direction != Vector2.Zero)
             {
                 direction = Vector2.Normalize(direction);
@@ -47,16 +70,44 @@ namespace MohawkGame2D
             playerPosition.X = System.Math.Clamp(playerPosition.X, 18f, Width - 18f);
             playerPosition.Y = System.Math.Clamp(playerPosition.Y, 31f, Height - 31f);
 
+            // A Space press defeats any live blob within range.
+            if (Input.IsKeyboardKeyPressed(KeyboardKey.Space))
+            {
+                for (int i = 0; i < blobs.Length; i++)
+                {
+                    if (blobs[i].Alive &&
+                        Vector2.Distance(playerPosition, blobs[i].Position) <= AttackRange)
+                    {
+                        blobs[i].Remove();
+                    }
+                }
+            }
+
             Window.ClearBackground(Color.White);
 
-            // Move each blob toward the player and draw it.
             for (int i = 0; i < blobs.Length; i++)
             {
                 blobs[i].Move(playerPosition, Time.DeltaTime);
+
+                // A live blob can damage the player once per second.
+                if (blobs[i].Alive && damageCooldown <= 0f &&
+                    Vector2.Distance(playerPosition, blobs[i].Position) <= ContactRange)
+                {
+                    health -= 10;
+                    damageCooldown = 1f;
+                }
+
                 blobs[i].Render();
             }
 
             DrawPlayer();
+
+            Text.Color = Color.Black;
+            Text.Size = 22;
+            Text.Draw($"Wave {wave.Number}/{Wave.TotalWaves}   Health: {health}", 20, 20);
+
+            if (health > 0)
+                wave.CheckForClear(blobs);
         }
 
         private void DrawPlayer()
