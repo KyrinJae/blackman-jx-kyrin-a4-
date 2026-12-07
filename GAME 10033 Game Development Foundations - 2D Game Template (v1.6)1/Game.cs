@@ -11,6 +11,7 @@ namespace MohawkGame2D
 
         Vector2 playerPosition;
         Blob[] blobs = new Blob[4];
+        HealthPack[] healthPacks = new HealthPack[4];
         Wave wave = new Wave();
 
         int health = 100;
@@ -28,6 +29,11 @@ namespace MohawkGame2D
             blobs[1] = new Blob(new Vector2(720, 100), 80f);
             blobs[2] = new Blob(new Vector2(80, 500), 80f);
             blobs[3] = new Blob(new Vector2(720, 500), 80f);
+
+            healthPacks[0] = new HealthPack(new Vector2(200, 160));
+            healthPacks[1] = new HealthPack(new Vector2(600, 160));
+            healthPacks[2] = new HealthPack(new Vector2(200, 460));
+            healthPacks[3] = new HealthPack(new Vector2(600, 460));
         }
 
         public void Update()
@@ -99,7 +105,11 @@ namespace MohawkGame2D
 
                 blobs[i].Render();
             }
-
+            for (int i = 0; i < healthPacks.Length; i++)
+            {
+                health = healthPacks[i].TryCollect(playerPosition, health, 100);
+                healthPacks[i].Render();
+            }
             DrawPlayer();
 
             Text.Color = Color.Black;
